@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Use cases · Using visual intelligence to drive profitability · IGL</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root { --g:#3186FF; --ink:#212226; --m:#5f6368; --line:#e3e5ea; --soft:#F8F9FC; --gg:#00AF57; --y:#FEC700; --r:#FC413D; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:120px; }
+  body { margin:0; font-family:Roboto, Arial, sans-serif; color:var(--ink); background:#fff; }
+  a { color:inherit; }
+  header { position:sticky; top:0; z-index:10; background:rgba(255,255,255,.96); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); }
+  .bar4 { display:flex; height:4px; } .bar4 i { flex:1; }
+  .hd { max-width:1120px; margin:0 auto; padding:12px 24px; display:flex; align-items:center; gap:18px; }
+  .lockup { display:flex; align-items:center; gap:14px; text-decoration:none; }
+  .lockup .gc { height:20px; } .lockup .div { width:1px; height:34px; background:#c4c7cc; } .lockup .igl { height:42px; }
+  .back { margin-left:auto; text-decoration:none; font-weight:500; color:var(--g); border:1px solid var(--g); border-radius:999px; padding:7px 14px; font-size:14px; white-space:nowrap; }
+  .back:hover { background:var(--g); color:#fff; }
+  .filters { max-width:1120px; margin:0 auto; padding:0 24px 10px; display:flex; gap:8px; flex-wrap:wrap; }
+  .filters button { border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 12px; font-size:13px; cursor:pointer; font-family:inherit; color:var(--m); }
+  .filters button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  main { max-width:1120px; margin:0 auto; padding:28px 24px 80px; }
+  .eyebrow { font-size:13px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; color:var(--g); }
+  h1 { font-size:40px; line-height:1.12; margin:8px 0 10px; letter-spacing:-.01em; }
+  .lead { color:var(--m); font-size:18px; max-width:760px; line-height:1.5; margin:0; }
+  .index { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; margin:28px 0 36px; }
+  .index h3 { font-size:15px; margin:0 0 8px; display:flex; align-items:center; gap:8px; }
+  .index a { display:block; text-decoration:none; padding:5px 0; font-size:15px; border-bottom:1px dashed transparent; }
+  .index a:hover { color:var(--g); }
+  .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+  section.uc { border:1px solid var(--line); border-radius:16px; padding:24px 26px; margin:0 0 18px; scroll-margin-top:120px; transition:box-shadow .2s, border-color .2s; }
+  section.uc:target { border-color:var(--g); box-shadow:0 0 0 3px rgba(49,134,255,.15); }
+  .uc-hd { display:flex; align-items:flex-start; gap:14px; flex-wrap:wrap; }
+  .uc-hd h2 { font-size:24px; margin:0; line-height:1.2; }
+  .num { font-size:13px; color:var(--m); font-weight:500; margin-bottom:2px; }
+  .tags { margin-left:auto; display:flex; gap:6px; flex-wrap:wrap; }
+  .tag { font-size:11px; font-weight:700; letter-spacing:.04em; border-radius:999px; padding:4px 10px; white-space:nowrap; }
+  .t-grow { background:#e8f0fe; color:#1a56c4; } .t-save { background:#fff6d6; color:#7a5d00; } .t-protect { background:#e6f6ec; color:#0b7a3c; }
+  
+  .t-live { background:var(--g); color:#fff; } .t-pilot { background:var(--ink); color:#fff; } .t-w2 { background:#eef0f3; color:var(--ink); } .t-w3 { background:#f6f7f9; color:var(--m); }
+  .one { font-size:18px; margin:12px 0 18px; line-height:1.45; }
+  .chain { display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:10px; align-items:stretch; margin-bottom:18px; }
+  .step { background:var(--soft); border-radius:12px; padding:12px 14px; font-size:14.5px; line-height:1.4; }
+  .step b { display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--g); margin-bottom:4px; }
+  .arr { align-self:center; color:var(--g); font-size:22px; }
+  .facts { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; font-size:14.5px; line-height:1.45; }
+  .facts div b { display:block; font-size:12px; color:var(--m); font-weight:500; margin-bottom:3px; }
+  .quote { font-size:13px; color:var(--m); margin-top:12px; border-left:3px solid var(--line); padding-left:10px; }
+  .demo { display:inline-block; margin-top:12px; font-size:14px; font-weight:500; color:var(--g); text-decoration:none; }
+  .demo:hover { text-decoration:underline; }
+  footer { max-width:1120px; margin:0 auto; padding:0 24px 40px; color:var(--m); font-size:13px; line-height:1.5; }
+  @media (max-width: 760px) {
+    h1 { font-size:30px; } .index, .facts { grid-template-columns:1fr; }
+    .chain { grid-template-columns:1fr; } .arr { transform:rotate(90deg); justify-self:center; }
+    .tags { margin-left:0; }
+  }
+  .hide { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar4"><i style="background:#3186FF"></i><i style="background:#FC413D"></i><i style="background:#FEC700"></i><i style="background:#00AF57"></i></div>
+  <div class="hd">
+    <a class="lockup" href="./#1" title="Back to the deck"><img class="gc" src="img/google-cloud-logo-fullcolor.svg" alt="Google Cloud" /><span class="div"></span></a>
+    <a class="back" href="./#4">← Back to deck</a>
+  </div>
+  <div class="filters" id="filters">
+    <button data-f="all" class="on">All 12</button><button data-f="grow">Grow revenue</button><button data-f="save">Lower cost</button><button data-f="protect">Reduce risk</button><button data-f="live">Live demo</button>
+  </div>
+</header>
+
+<main>
+  <div class="eyebrow">The portfolio</div>
+  <h1>Twelve ways the same cameras pay back</h1>
+  <p class="lead">Every use case runs on IGL's station cameras and computers. Video stays at IGL; only events (counts, alerts, plate reads) reach the apps.</p>
+
+  <div class="index">
+    <div><h3><span class="dot" style="background:#3186FF"></span>Grow revenue</h3>
+      <a href="#queue">Live queue intelligence</a><a href="#pay">Pay by plate &amp; loyalty</a><a href="#assurance">Revenue assurance</a><a href="#capacity">Capacity planning</a></div>
+    <div><h3><span class="dot" style="background:#FEC700"></span>Lower cost</h3>
+      <a href="#attendant">Attendant availability</a><a href="#attendance">Staff attendance</a><a href="#camhealth">Camera-health autopilot</a><a href="#agent">Ops agent (Gemini)</a></div>
+    <div><h3><span class="dot" style="background:#00AF57"></span>Reduce risk</h3>
+      <a href="#hydrotest">Cylinder hydrotest check</a><a href="#passenger">Passenger-in-vehicle alert</a><a href="#stopline">Stop-line violations</a><a href="#fire">Fire, smoke &amp; intrusion</a></div>
+  </div>
+
+  <!-- GROW -->
+  <section class="uc" id="queue" data-k="grow live">
+    <div class="uc-hd"><div><div class="num">01 · Grow revenue</div><h2>Live queue intelligence</h2></div>
+      <div class="tags"><span class="tag t-grow">GROW</span><span class="tag t-live">LIVE DEMO</span></div></div>
+    <p class="one">Drivers see live waits and are sent to the fastest nearby station: drive time plus queue, not just distance.</p>
+    <div class="chain"><div class="step"><b>Camera sees</b>Vehicles queuing per lane: car, auto, bus</div><div class="arr">›</div><div class="step"><b>System decides</b>Wait time per station; ranks by drive + wait; flags rising queues</div><div class="arr">›</div><div class="step"><b>Who acts</b>Drivers pick the fastest station; managers open dispensers; Green Hours offers flatten peaks</div></div>
+    <div class="facts"><div><b>Value</b>Fills kept instead of lost to queues; more fills from the same dispensers</div><div><b>Measure</b>Peak wait, fills recovered per day, dispenser utilisation</div><div><b>Needs from IGL</b>Edge analytics on station workstations; dispenser count per station; IGL Connect integration</div></div>
+    
+    <a class="demo" href="/?screen=queue" target="_blank">Open the live demo ↗</a>
+  </section>
+
+  <section class="uc" id="pay" data-k="grow live">
+    <div class="uc-hd"><div><div class="num">02 · Grow revenue</div><h2>Pay by plate &amp; loyalty</h2></div>
+      <div class="tags"><span class="tag t-grow">GROW</span><span class="tag t-live">LIVE DEMO</span></div></div>
+    <p class="one">Like paying at a restaurant table: the plate identifies the car, the attendant sends the bill, the driver pays in IGL Connect.</p>
+    <div class="chain"><div class="step"><b>Camera sees</b>Registered car enters a bay (number plate)</div><div class="arr">›</div><div class="step"><b>System decides</b>Matches the plate to the driver's app; attendant enters the amount and sends the bill</div><div class="arr">›</div><div class="step"><b>Who acts</b>Driver pays by UPI; rewards credited; fleets billed automatically</div></div>
+    <div class="facts"><div><b>Value</b>Faster bays, no cash or card handling, daily app use, fleet business</div><div><b>Measure</b>Share of fills paid in app, seconds per fill at the bay, repeat visits</div><div><b>Needs from IGL</b>Opt-in plate registration (consent), UPI payment partner; pump integration optional later</div></div>
+    
+    <a class="demo" href="/?screen=pay" target="_blank">Open the live demo ↗</a>
+  </section>
+
+  <section class="uc" id="assurance" data-k="grow">
+    <div class="uc-hd"><div><div class="num">03 · Grow revenue</div><h2>Revenue assurance</h2></div>
+      <div class="tags"><span class="tag t-grow">GROW</span><span class="tag t-w2">WAVE 2</span></div></div>
+    <p class="one">Compare vehicles the cameras saw filling with transactions the dispensers recorded, hour by hour, and flag the gaps.</p>
+    <div class="chain"><div class="step"><b>Camera sees</b>Every vehicle served at each dispenser</div><div class="arr">›</div><div class="step"><b>System decides</b>Fills counted vs fills billed; unusual gaps by station and shift</div><div class="arr">›</div><div class="step"><b>Who acts</b>Finance and area managers review flagged shifts</div></div>
+    <div class="facts"><div><b>Value</b>Find and stop revenue leakage</div><div><b>Measure</b>Unexplained variance per station per month</div><div><b>Needs from IGL</b>Hourly dispenser / POS data</div></div>
+  </section>
+
+  <section class="uc" id="capacity" data-k="grow">
+    <div class="uc-hd"><div><div class="num">04 · Grow revenue</div><h2>Capacity planning</h2></div>
+      <div class="tags"><span class="tag t-grow">GROW</span><span class="tag t-w3">WAVE 3</span></div></div>
+    <p class="one">Use months of queue and volume history to decide where new dispensers or stations will pay back fastest.</p>
+    <div class="chain"><div class="step"><b>Camera sees</b>Queue length and turn-aways over months</div><div class="arr">›</div><div class="step"><b>System decides</b>Heatmaps of unmet demand by area and hour</div><div class="arr">›</div><div class="step"><b>Who acts</b>Planning team prioritises capex</div></div>
+    <div class="facts"><div><b>Value</b>Capex where demand is proven</div><div><b>Measure</b>Capex per extra kg sold</div><div><b>Needs from IGL</b>6–12 months of queue data; station expansion pipeline</div></div>
+  </section>
+
+  <!-- SAVE -->
+  <section class="uc" id="attendant" data-k="save">
+    <div class="uc-hd"><div><div class="num">05 · Lower cost</div><h2>Attendant availability</h2></div>
+      <div class="tags"><span class="tag t-save">SAVE</span><span class="tag t-w2">WAVE 2</span></div></div>
+    <p class="one">Spot dispensers with no attendant while vehicles are waiting, and move staff to where the queue is.</p>
+    <div class="chain"><div class="step"><b>Camera sees</b>Attendant present at each dispenser arm; vehicles waiting</div><div class="arr">›</div><div class="step"><b>System decides</b>Unattended dispenser + queue = alert</div><div class="arr">›</div><div class="step"><b>Who acts</b>Station manager reassigns staff</div></div>
+    <div class="facts"><div><b>Value</b>Same staff, shorter queues</div><div><b>Measure</b>Idle-dispenser minutes during queues</div><div><b>Needs from IGL</b>Dispenser camera views; staffing roster</div></div>
+    
+  </section>
+
+  <section class="uc" id="attendance" data-k="save">
+    <div class="uc-hd"><div><div class="num">06 · Lower cost</div><h2>Staff attendance</h2></div>
+      <div class="tags"><span class="tag t-save">SAVE</span><span class="tag t-w3">WAVE 3</span></div></div>
+    <p class="one">Contactless attendance for station staff from existing cameras, with consent.</p>
+    <div class="chain"><div class="step"><b>Camera sees</b>Enrolled staff arriving and leaving</div><div class="arr">›</div><div class="step"><b>System decides</b>Shift attendance record</div><div class="arr">›</div><div class="step"><b>Who acts</b>HR and contractors reconcile shifts</div></div>
+    <div class="facts"><div><b>Value</b>Accurate shift records; fewer disputes</div><div><b>Measure</b>Attendance accuracy, reconciliation time</div><div><b>Needs from IGL</b>Staff consent and enrolment; HR policy (data-protection law applies)</div></div>
+    
+  </section>
+
+  <section class="uc" id="camhealth" data-k="save">
+    <div class="uc-hd"><div><div class="num">07 · Lower cost</div><h2>Camera-health autopilot</h2></div>
+      <div class="tags"><span class="tag t-save">SAVE</span><span class="tag t-pilot">PILOT</span></div></div>
+    <p class="one">Detect blacked-out, blurred, tampered or moved cameras automatically and hold the vendor to its service levels.</p>
+    <div class="chain"><div class="step"><b>Camera sees</b>Its own picture quality and uptime</div><div class="arr">›</div><div class="step"><b>System decides</b>Fault detected; ticket raised; downtime logged against the vendor SLA</div><div class="arr">›</div><div class="step"><b>Who acts</b>Vendor fixes; IGL applies SLA terms</div></div>
+    <div class="facts"><div><b>Value</b>Every other use case depends on working cameras</div><div><b>Measure</b>Camera availability %, time to fix</div><div><b>Needs from IGL</b>Vendor SLA terms; ticketing integration</div></div>
+    
+  </section>
+
+  <section class="uc" id="agent" data-k="save">
+    <div class="uc-hd"><div><div class="num">08 · Lower cost</div><h2>Ops agent (Gemini)</h2></div>
+      <div class="tags"><span class="tag t-save">SAVE</span><span class="tag t-w3">WAVE 3</span></div></div>
+    <p class="one">Managers ask questions in plain Hindi or English and get answers from the camera events.</p>
+    <div class="chain"><div class="step"><b>Camera sees</b>All events across stations</div><div class="arr">›</div><div class="step"><b>System decides</b>Gemini answers: "Why was Okhla slow at 8 pm?"</div><div class="arr">›</div><div class="step"><b>Who acts</b>Area and HQ managers</div></div>
+    <div class="facts"><div><b>Value</b>Faster decisions, less report-building</div><div><b>Measure</b>Time to answer, actions closed</div><div><b>Needs from IGL</b>Event history; user access rules</div></div>
+  </section>
+
+  <!-- PROTECT -->
+  <section class="uc" id="hydrotest" data-k="protect">
+    <div class="uc-hd"><div><div class="num">09 · Reduce risk</div><h2>Cylinder hydrotest check</h2></div>
+      <div class="tags"><span class="tag t-protect">PROTECT</span><span class="tag t-w2">WAVE 2</span></div></div>
+    <p class="one">Read the plate at entry and check whether the vehicle's CNG cylinder test is up to date before filling.</p>
+    <div class="chain"><div class="step"><b>Camera sees</b>Number plate at entry</div><div class="arr">›</div><div class="step"><b>System decides</b>Looks up the cylinder test date; flags overdue vehicles</div><div class="arr">›</div><div class="step"><b>Who acts</b>Attendant informs the driver per IGL policy</div></div>
+    <div class="facts"><div><b>Value</b>Fewer unsafe fills; compliance evidence</div><div><b>Measure</b>Overdue vehicles caught per month</div><div><b>Needs from IGL</b>Source of cylinder test records (to be confirmed); refusal policy</div></div>
+    
+  </section>
+
+  <section class="uc" id="passenger" data-k="protect">
+    <div class="uc-hd"><div><div class="num">10 · Reduce risk</div><h2>Passenger-in-vehicle alert</h2></div>
+      <div class="tags"><span class="tag t-protect">PROTECT</span><span class="tag t-pilot">PILOT</span></div></div>
+    <p class="one">Detect passengers left inside a vehicle during CNG filling and alert the attendant immediately.</p>
+    <div class="chain"><div class="step"><b>Camera sees</b>People inside vehicles at the dispenser</div><div class="arr">›</div><div class="step"><b>System decides</b>Filling + occupant = violation</div><div class="arr">›</div><div class="step"><b>Who acts</b>Attendant stops and asks passengers out; logged for the dashboard</div></div>
+    <div class="facts"><div><b>Value</b>Safer forecourts; SOP compliance</div><div><b>Measure</b>Violations per 1,000 fills; response time</div><div><b>Needs from IGL</b>Dispenser camera angles; alert routing</div></div>
+    
+  </section>
+
+  <section class="uc" id="stopline" data-k="protect">
+    <div class="uc-hd"><div><div class="num">11 · Reduce risk</div><h2>Stop-line violations</h2></div>
+      <div class="tags"><span class="tag t-protect">PROTECT</span><span class="tag t-w2">WAVE 2</span></div></div>
+    <p class="one">Detect vehicles crossing the stop line or stand post at the dispenser.</p>
+    <div class="chain"><div class="step"><b>Camera sees</b>Vehicle position at the dispenser</div><div class="arr">›</div><div class="step"><b>System decides</b>Crossed line = violation</div><div class="arr">›</div><div class="step"><b>Who acts</b>Attendant corrects; trends shown by station</div></div>
+    <div class="facts"><div><b>Value</b>Fewer incidents at the dispenser</div><div><b>Measure</b>Violation trend by station</div><div><b>Needs from IGL</b>Stop-line positions per station</div></div>
+    
+  </section>
+
+  <section class="uc" id="fire" data-k="protect">
+    <div class="uc-hd"><div><div class="num">12 · Reduce risk</div><h2>Fire, smoke &amp; intrusion</h2></div>
+      <div class="tags"><span class="tag t-protect">PROTECT</span><span class="tag t-w3">WAVE 3</span></div></div>
+    <p class="one">Early alerts for smoke, fire or unauthorised entry in forecourts and restricted areas.</p>
+    <div class="chain"><div class="step"><b>Camera sees</b>Smoke, flame or people in restricted zones</div><div class="arr">›</div><div class="step"><b>System decides</b>Hazard alert with location</div><div class="arr">›</div><div class="step"><b>Who acts</b>Station and control room respond</div></div>
+    <div class="facts"><div><b>Value</b>Faster response; loss avoidance</div><div><b>Measure</b>Incidents detected; response time</div><div><b>Needs from IGL</b>Restricted-zone maps; control-room escalation</div></div>
+    
+  </section>
+</main>
+
+<footer>
+  Status key: <b>Live demo</b> working today (queue data simulated) · <b>Pilot</b> proposed 6-week pilot · <b>Wave 2 / 3</b> later phases.  Values to be sized with IGL data in the pilot.
+</footer>
+
+<script>
+  const btns = [...document.querySelectorAll('#filters button')]
+  btns.forEach((b) => b.onclick = () => {
+    btns.forEach((x) => x.classList.toggle('on', x === b))
+    const f = b.dataset.f
+    document.querySelectorAll('section.uc').forEach((s) => s.classList.toggle('hide', f !== 'all' && !s.dataset.k.split(' ').includes(f)))
+  })
+</script>
+</body>
+</html>

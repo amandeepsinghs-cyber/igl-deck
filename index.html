@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Using visual intelligence to drive profitability · IGL</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root { --sw:min(100vw, calc((100vh - 60px) * 16 / 9)); --fs:clamp(9px, calc(var(--sw) * .0122), 22px); }
+  /* Google Cloud brand palette (Google Cloud-led co-branded deck): core colours + Grey 10 / 1000 / 1200 */
+  :root { --g:#3186FF; --gd:#121317; --y:#FEC700; --ink:#212226; --m:#5f6368; --line:#e3e5ea; --soft:#F8F9FC; --red:#FC413D; --gg:#00AF57; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:#111; font-family:Roboto, Arial, sans-serif; color:var(--ink); }
+  .deck { height:100%; display:flex; align-items:center; justify-content:center; padding-bottom:60px; }
+  .slide { display:none; width:var(--sw); font-size:var(--fs); aspect-ratio:16/9; background:#fff; position:relative; overflow:hidden; }
+  .slide.active { display:block; }
+  .in { position:absolute; inset:0; padding:6.2% 7% 6%; font-size:var(--fs); display:flex; flex-direction:column; }
+  .eyebrow { font-size:.82em; letter-spacing:.14em; text-transform:uppercase; font-weight:700; color:var(--g); }
+  .title { font-size:2.85em; font-weight:700; line-height:1.12; letter-spacing:-.01em; margin:.35em 0 0; max-width:88%; }
+  .sub { font-size:1.15em; color:var(--m); margin-top:.6em; max-width:70%; line-height:1.45; }
+  .body { flex:1; min-height:0; display:flex; margin-top:2.2em; gap:4%; }
+  .num { font-size:4.2em; font-weight:900; line-height:1; color:var(--g); letter-spacing:-.02em; }
+  .num small { font-size:.4em; font-weight:500; color:var(--m); letter-spacing:0; }
+  .lbl { font-size:1.05em; color:var(--ink); margin-top:.45em; line-height:1.35; }
+  .lbl.m { color:var(--m); font-size:.92em; }
+  .pillar { flex:1; border-top:4px solid var(--g); padding-top:1.1em; }
+  .pillar h3 { font-size:1.6em; margin:.35em 0 .3em; }
+  .pillar p { color:var(--m); line-height:1.45; margin:0; font-size:1.02em; }
+  .ico { flex:0 0 auto; width:2.6em; height:2.6em; border-radius:50%; background:var(--g); display:flex; align-items:center; justify-content:center; }
+  .ico svg { width:1.4em; height:1.4em; stroke:#fff; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .ico.y { background:var(--y); } .ico.y svg { stroke:var(--ink); }
+  .phone { height:100%; object-fit:contain; filter:drop-shadow(0 12px 24px rgba(0,0,0,.18)); }
+  .cap { text-align:center; font-weight:500; margin-top:.6em; font-size:1.05em; }
+  .cap span { display:block; color:var(--m); font-weight:400; font-size:.85em; margin-top:.15em; }
+  .note { position:absolute; left:7%; right:7%; bottom:2.4%; font-size:.72em; color:#9aa0a6; display:flex; gap:1em; }
+  .note .pg { margin-left:auto; }
+  .dlink { position:absolute; top:5.2%; right:7%; z-index:5; background:#3186FF; color:#fff !important; text-decoration:none; font-weight:600; font-size:1.05em; padding:.6em 1.3em; border-radius:999px; box-shadow:0 2px 8px rgba(49,134,255,.35); }
+  .dlink:hover { background:#1a73e8; }
+  .dark { background:var(--soft); color:var(--ink); }
+  .dark .eyebrow { color:var(--g); } .dark .sub, .dark .lbl.m { color:var(--m); } .dark .note { color:#9aa0a6; }
+  .dark .num { color:var(--g); }
+  .hl { color:var(--g); }
+  /* co-brand lockup: Google Cloud (lead) first, thin divider, IGL; optically balanced, clear space */
+  .lockup { display:flex; align-items:center; gap:1.4em; }
+  .lockup .gc { height:1.55em; width:auto; }
+  .lockup .div { width:1px; align-self:stretch; background:#c4c7cc; margin:.15em 0; }
+  .lockup .igl { height:4.7em; width:auto; }
+  .lockup.lg { font-size:1.55em; }
+  .note .lockup { font-size:.95em; gap:.9em; opacity:.95; }
+  .note .lockup .gc { height:1.2em; } .note .lockup .igl { height:3.2em; }
+  .note { align-items:center; }
+  .bar4 { position:absolute; left:0; right:0; top:0; height:.42em; display:flex; } .bar4 i { flex:1; }
+  /* top-left home button (Google Cloud | IGL lockup) on every slide; click = back to slide 1 */
+  .home { position:absolute; top:2.4%; left:7%; z-index:6; background:none; border:0; padding:.35em .5em .35em 0; cursor:pointer; font-size:var(--fs); }
+  .home .lockup { gap:.9em; } .home .lockup .gc { height:1.25em; } .home .lockup .igl { height:3em; }
+  .home:hover .gc { opacity:.75; }
+  .home .tip { position:absolute; left:0; top:100%; font-size:.7em; color:var(--m); white-space:nowrap; opacity:0; transition:opacity .15s; }
+  .home:hover .tip { opacity:1; }
+  .slide:not(:first-child) .in { padding-top:8.4%; }
+  /* edge arrows */
+  .edge { position:absolute; top:12%; bottom:12%; width:6%; z-index:5; display:flex; align-items:center; justify-content:center; border:0; background:transparent; cursor:pointer; color:var(--ink); font-size:clamp(20px, 3vw, 44px); opacity:.4; transition:opacity .15s, background .15s; }
+  .edge.l { left:0; } .edge.r { right:0; }
+  .edge:hover { opacity:.85; background:linear-gradient(to right, rgba(0,0,0,.04), transparent); }
+  .edge.r:hover { background:linear-gradient(to left, rgba(0,0,0,.04), transparent); }
+  .edge:disabled { display:none; }
+  .hint { position:absolute; right:7%; bottom:4%; color:var(--m); font-size:.9em; display:flex; align-items:center; gap:.5em; }
+  .hint kbd { border:1px solid #c4c7cc; border-bottom-width:2px; border-radius:4px; padding:0 .4em; font-family:inherit; font-size:.9em; }
+  body.overview .home, body.overview .edge, body.overview .hint { display:none; }
+  .chip { display:inline-block; font-size:.72em; font-weight:700; letter-spacing:.06em; padding:.25em .7em; border-radius:999px; background:var(--g); color:#fff; }
+  .chip.out { background:transparent; border:1px solid currentColor; color:inherit; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:2.2em 4%; width:100%; }
+  .uc { font-size:1.08em; line-height:1.3; display:flex; gap:.6em; align-items:baseline; margin:.55em 0; }
+  .uc b { font-weight:500; }
+  .uc i { white-space:nowrap; font-style:normal; font-size:.72em; color:var(--g); border:1px solid var(--g); border-radius:4px; padding:0 .35em; }
+  .uc.hero b { font-weight:700; color:var(--g); }
+  a.lk { text-decoration:none; color:inherit; cursor:pointer; border-radius:6px; margin-left:-.35em; padding:.1em .35em; transition:background .15s; }
+  a.lk:hover { background:var(--soft); } a.lk:hover b { color:var(--g); text-decoration:underline; text-underline-offset:3px; }
+  a.lk::after { content:'\203A'; color:var(--g); margin-left:.15em; opacity:0; transition:opacity .15s; } a.lk:hover::after { opacity:1; }
+
+  .phase { flex:1; background:var(--soft); border-radius:14px; padding:1.3em 1.4em; }
+  .phase .wk { font-size:.85em; font-weight:700; color:var(--g); letter-spacing:.08em; text-transform:uppercase; }
+  .phase h4 { font-size:1.35em; margin:.3em 0 .5em; }
+  .phase p { margin:.25em 0; color:var(--ink); line-height:1.4; font-size:.98em; }
+  .arrow { align-self:center; font-size:2em; color:var(--g); }
+  table { border-collapse:collapse; width:100%; font-size:.85em; }
+  th, td { text-align:left; padding:.5em .6em; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--m); font-weight:500; }
+  .apx .title { font-size:1.9em; }
+  /* number rows: the big numbers (not the label block) sit on the slide's centre line, labels hang below */
+  .vcn { position:absolute; left:7%; right:7%; top:50%; transform:translateY(-1.5em); margin:0; flex:none; align-items:flex-start; font-size:var(--fs); }
+  .vcn .num { font-size:3em; line-height:1; }
+  .why { font-size:1.12em; }
+  .why .pillar h3 { font-size:1.45em; }
+  .tdr { margin-top:.7em; font-size:.82em; color:var(--m); border-left:3px solid #e3e6ea; padding-left:.6em; line-height:1.35; }
+
+  .big { font-size:1.3em; }
+  .mid { font-size:1.12em; }
+  .vcn .lbl { font-size:1.12em; }
+
+  .vcn .num small { font-size:.42em; }
+  .vcn .lbl { margin-top:.5em; }
+  /* vertically centre a content row on the slide (same line as the edge arrows) */
+  .vc { position:relative; flex:1; min-height:0; margin:0; padding-bottom:7%; flex-wrap:wrap; align-content:center; align-items:flex-start !important; }
+  .btn { display:inline-block; background:var(--y); color:var(--gd); font-weight:700; padding:.7em 1.4em; border-radius:999px; text-decoration:none; font-size:1em; }
+  .dec { border:2px solid var(--g); border-radius:12px; padding:1em 1.1em; font-size:1.1em; font-weight:500; display:flex; gap:.7em; align-items:center; line-height:1.3; }
+  .dec span { flex:0 0 auto; width:1.9em; height:1.9em; border-radius:50%; background:var(--g); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; }
+  /* chrome */
+  .bar { display:none; }
+  .navbar { position:fixed; left:50%; bottom:10px; transform:translateX(-50%); z-index:20; display:flex; align-items:center; gap:6px; background:rgba(20,22,24,.92); color:#fff; border-radius:999px; padding:6px 8px; box-shadow:0 6px 24px rgba(0,0,0,.35); font-size:13px; user-select:none; }
+  .navbar button, .navbar a { white-space:nowrap; background:transparent; color:#fff; border:0; border-radius:999px; padding:7px 12px; font-size:13px; cursor:pointer; text-decoration:none; font-family:inherit; display:flex; align-items:center; gap:6px; }
+  .navbar button:hover, .navbar a:hover { background:rgba(255,255,255,.12); }
+  .navbar .nav-arrow { font-size:18px; padding:4px 12px; font-weight:700; }
+  .navbar .nav-arrow:disabled { opacity:.3; cursor:default; }
+  .navbar .ver { color:rgba(255,255,255,.55); font-size:11px; padding:0 8px 0 4px; white-space:nowrap; }
+  .navbar .sep { width:1px; height:20px; background:rgba(255,255,255,.2); margin:0 4px; }
+  .navbar .demo { background:var(--g); color:#fff; font-weight:700; }
+  .navbar .demo:hover { background:#5a9dff; }
+  .dots { display:flex; gap:5px; align-items:center; padding:0 6px; }
+  .dots i { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.3); cursor:pointer; }
+  .dots i.apx { width:5px; height:5px; }
+  .dots i.on { background:#fff; transform:scale(1.25); }
+  #pg { min-width:64px; text-align:center; font-variant-numeric:tabular-nums; }
+  body.overview .navbar .nav-arrow, body.overview .dots, body.overview #pg { display:none; }
+  #notes { position:fixed; left:0; right:0; bottom:64px; background:rgba(20,20,20,.94); color:#eee; font-size:15px; line-height:1.5; padding:14px 22px; display:none; z-index:15; max-height:30vh; overflow:auto; }
+  #notes b { color:#8ab4ff; }
+  body.shownotes #notes { display:block; }
+  /* overview */
+  body.overview .deck { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; padding:20px 14px 80px; height:auto; align-items:start; }
+  body.overview { overflow:auto; }
+  body.overview .slide { display:block; width:100%; cursor:pointer; outline:3px solid transparent; }
+  body.overview .slide:hover { outline-color:var(--y); }
+  body.overview .slide, body.overview .in { font-size:clamp(4px, .28vw, 6px); }
+  @page { size:1600px 900px; margin:0; }
+  @media print { html, body { background:#fff; } .navbar, #notes, .edge, .hint, .home .tip { display:none !important; } .deck { display:block; padding:0; height:auto; } .slide { display:block !important; width:1600px !important; height:900px; aspect-ratio:auto; page-break-after:always; break-after:page; border-radius:0; box-shadow:none; } .in { font-size:18.4px !important; } .home { font-size:18.4px !important; } }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+<!-- 1 -->
+<section class="slide" data-notes="">
+  <div class="bar4"><i style="background:#3186FF"></i><i style="background:#FC413D"></i><i style="background:#FEC700"></i><i style="background:#00AF57"></i></div>
+  <div class="in" style="justify-content:space-between;padding-top:5.5%">
+    <div class="lockup lg" aria-label="Google Cloud"><img class="gc" src="img/google-cloud-logo-fullcolor.svg" alt="Google Cloud" /></div>
+    <div style="margin-bottom:6%">
+      <div class="title" style="font-size:3.7em;max-width:82%;margin:0">Using <span class="hl">visual intelligence</span> to drive profitability</div>
+      <div class="sub" style="font-size:1.35em;max-width:62%;margin-top:.8em">Turning station cameras from a security cost into a growth, efficiency and safety engine.</div>
+    </div>
+    <div style="color:var(--m);font-size:.95em">Public overview · December 2026</div>
+  </div>
+  <div class="hint">Press <kbd>→</kbd> or click › to begin</div>
+</section>
+
+<!-- 1b: why cameras -->
+<section class="slide" data-notes="">
+  <div class="in">
+    <div class="eyebrow">Why cameras</div>
+    <div class="title">IGL is turning an ageing camera estate into one modern, AI-ready network</div>
+    <div class="body vc why" style="align-items:flex-start;padding-bottom:5%">
+      <div class="pillar"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/></svg></div><h3>Renew</h3><p>One modern network, managed centrally.</p><div class="tdr">Replaces an ageing, mixed camera estate</div></div>
+      <div class="pillar"><div class="ico"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>See every forecourt</h3><p>Blind spots closed at existing stations.</p><div class="tdr">More cameras, fewer blind spots</div></div>
+      <div class="pillar"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Pay for uptime</h3><p>Vendor finds and fixes faults, not IGL.</p><div class="tdr">24×7 health checks; billing tied to uptime</div></div>
+      <div class="pillar"><div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div><h3>Build for AI</h3><p>Ready for queue and safety analytics.</p><div class="tdr">AI-ready cameras and station GPUs</div></div>
+    </div>
+    <div style="margin-top:auto;display:flex;align-items:center;gap:1em"><span class="chip">NEXT</span><span style="font-size:1.15em"><b>With the foundation in place,</b> the question is how quickly it pays back on the forecourt.</span></div>
+  </div>
+  <div class="note"><span>Public overview prepared by Google Cloud.</span><span class="pg"></span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-notes="">
+  <div class="in">
+    <div class="eyebrow">The answer</div>
+    <div class="title">IGL's station camera network can increase revenue, cut cost and reduce risk</div>
+    <div class="body vc" style="font-size:1.2em;align-items:flex-start;padding-top:0;padding-bottom:11.5%">
+      <div class="pillar"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div><h3>Grow</h3><p>Shorter queues keep drivers on CNG.</p></div>
+      <div class="pillar"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 8h8M8 11h8M10 8c3 0 3 6 0 6l4 4"/></svg></div><h3>Save</h3><p>Same dispensers serve more cars.</p></div>
+      <div class="pillar"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Protect</h3><p>Unsafe acts flagged in real time.</p></div>
+    </div>
+    <div style="margin-top:auto;display:flex;align-items:center;gap:1em"><span class="chip">START</span><span style="font-size:1.15em"><b>A 6-week pilot at 5 Delhi stations</b>, led by the CNG queue, which is working today.</span></div>
+  </div>
+  <div class="note"><span class="pg"></span></div>
+</section>
+
+<!-- 3 -->
+
+
+<!-- 4 -->
+<section class="slide" data-notes="">
+  <div class="in">
+    <div class="eyebrow">The portfolio</div>
+    <div class="title">One camera network, twelve ways to pay back</div>
+    <div class="body vc mid" style="align-items:flex-start">
+      <div class="grid3">
+        <div><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div><h3 style="font-size:1.45em;margin:.5em 0 .3em">Grow revenue</h3>
+          <a class="uc hero lk" href="use-cases.html#queue"><b>Live queue intelligence</b></a>
+          <a class="uc lk" href="use-cases.html#pay"><b>Pay by plate &amp; loyalty</b></a>
+          <a class="uc lk" href="use-cases.html#assurance"><b>Revenue assurance</b></a>
+          <a class="uc lk" href="use-cases.html#capacity"><b>Capacity planning</b></a></div>
+        <div><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 8h8M8 11h8M10 8c3 0 3 6 0 6l4 4"/></svg></div><h3 style="font-size:1.45em;margin:.5em 0 .3em">Lower cost</h3>
+          <a class="uc lk" href="use-cases.html#attendant"><b>Attendant availability</b></a>
+          <a class="uc lk" href="use-cases.html#attendance"><b>Staff attendance</b></a>
+          <a class="uc lk" href="use-cases.html#camhealth"><b>Camera-health autopilot</b></a>
+          <a class="uc lk" href="use-cases.html#agent"><b>Ops agent (Gemini)</b></a></div>
+        <div><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3 style="font-size:1.45em;margin:.5em 0 .3em">Reduce risk</h3>
+          <a class="uc lk" href="use-cases.html#hydrotest"><b>Cylinder hydrotest check</b></a>
+          <a class="uc lk" href="use-cases.html#passenger"><b>Passenger-in-vehicle alert</b></a>
+          <a class="uc lk" href="use-cases.html#stopline"><b>Stop-line violations</b></a>
+          <a class="uc lk" href="use-cases.html#fire"><b>Fire, smoke &amp; intrusion</b></a></div>
+      </div>
+    </div>
+    <div style="margin-top:auto;display:flex;align-items:center;gap:1em"><span class="chip">12</span><span style="font-size:1.15em"><b>use cases on one camera network.</b> We start with live queue intelligence.</span></div>
+  </div>
+  <div class="note"><span>Click any use case for detail · <a href="use-cases.html" style="color:var(--g)">All 12 on one page ↗</a></span><span class="pg"></span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-notes="">
+  <div class="in">
+    <div class="eyebrow">Where we start</div>
+    <div class="title">Show drivers the nearby station with the shortest queue, and they'll go there. Today they can't see it</div>
+    <div class="body">
+      <div style="flex:1.25;display:flex;flex-direction:column;justify-content:center;gap:1.6em">
+        <div><div class="num" style="font-size:2.2em">Nearest ≠ fastest</div><div class="lbl m">IGL Connect ranks nearby stations by drive time + queue wait, so drivers pick the fastest fill.</div></div>
+        <div><div class="num" style="font-size:2.2em">Fills kept</div><div class="lbl m">Every driver guided to a short queue is a fill kept for IGL, not lost.</div></div>
+        <div><div class="num" style="font-size:2.2em">Ready today</div><div class="lbl m">Working on Google Cloud with IGL's real station network. Today's screen was last updated in March 2019.</div></div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;min-height:0">
+        <img class="phone" style="max-height:88%" src="img/old_queue_info.png" alt="" />
+        <div class="cap">Today's IGL Connect queue screen<span>"Last updated: 19 Mar 2019"</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="note"><span>Source: public IGL Connect app listing screenshot.</span><span class="pg"></span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-notes="">
+  <a class="dlink" href="https://igl-cng-queue-349946979746.asia-south1.run.app/?tour=0" target="_blank" rel="noopener">▶ Open live demo (sign-in)</a>
+  <div class="in">
+    <div class="eyebrow">Working today</div>
+    <div class="title">Drivers see the wait, skip the queue and just ask; stations act before it builds</div>
+    <div class="body" style="gap:2%;margin-top:1.4em;max-height:68%">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;min-height:0"><img class="phone" src="img/queue.png" alt="" /><div class="cap">Find the fastest fill<span>Nearby station, shortest wait</span></div></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;min-height:0"><img class="phone" src="img/station.png" alt="" /><div class="cap">Plan<span>Live wait + best hour today</span></div></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;min-height:0"><img class="phone" src="img/voice.png" alt="" /><div class="cap">Ask<span>Hindi / English voice → directions</span></div></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;min-height:0"><img class="phone" src="img/manager.png" alt="" /><div class="cap">Act<span>Station alerts: open a dispenser</span></div></div>
+    </div>
+  </div>
+  <div class="note"><span>Live demo available · queue data simulated until camera analytics are connected.</span><span class="pg"></span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-notes="">
+  <div class="in">
+    <div class="eyebrow">Pay by plate · like paying at a restaurant table</div>
+    <div class="title">The car is recognised, the attendant sends the bill, the driver pays in the app</div>
+    <div class="body" style="gap:3%;margin-top:1.4em;max-height:70%">
+      <div style="flex:1.05;display:flex;flex-direction:column;justify-content:center;gap:1.5em">
+        <div style="display:flex;gap:1em;align-items:flex-start"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 12h10"/></svg></div><div><div style="font-size:1.35em;font-weight:700">No cash, no card, no counter</div><div class="lbl m">The plate is the "table number". Attendant sends the bill; driver pays by UPI.</div></div></div>
+        <div style="display:flex;gap:1em;align-items:flex-start"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><div><div style="font-size:1.35em;font-weight:700">Check safety automatically</div><div class="lbl m">Same read can verify the cylinder hydrotest.</div></div></div>
+        <div style="display:flex;gap:1em;align-items:flex-start"><div class="ico"><svg viewBox="0 0 24 24"><path d="M20 12v8H4v-8"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></div><div><div style="font-size:1.35em;font-weight:700">Earn loyalty, daily</div><div class="lbl m">Rewards and receipts land in IGL Connect at every fill.</div></div></div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;min-height:0"><img class="phone" src="img/pay1_attendant.png" alt="" /><div class="cap">1. Attendant sends the bill</div></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;min-height:0"><img class="phone" src="img/pay2_bill.png" alt="" /><div class="cap">2. Driver pays by UPI</div></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;min-height:0"><img class="phone" src="img/pay3_paid.png" alt="" /><div class="cap">3. Paid, car leaves</div></div>
+    </div>
+  </div>
+  <div class="note"><span>Demo flow. Version 1 needs no pump integration (attendant enters the amount); can be automated later. Plate linking is opt-in with consent.</span><span class="pg"></span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-notes="">
+  <div class="in">
+    <div class="eyebrow">The prize (queue use case alone)</div>
+    <div class="title">Shorter peaks win back thousands of fills a day from the same dispensers</div>
+    <div class="body vcn">
+      <div style="flex:1"><div class="num">22→17</div><div class="lbl">minutes evening-peak wait</div></div>
+      <div style="flex:1"><div class="num">+3,400</div><div class="lbl">fills a day recovered</div></div>
+      <div style="flex:1"><div class="num">37→39%</div><div class="lbl">dispenser utilisation</div></div>
+      <div style="flex:1;border-left:2px solid var(--line);padding-left:4%"><div class="num">₹4.9<small> Cr/yr</small></div><div class="lbl">net, after off-peak rewards</div></div>
+    </div>
+    <div style="font-size:1.05em;color:var(--m);max-width:80%;margin-top:auto;margin-bottom:2.2em">Levers: live waits · fastest-station routing · off-peak "Green Hours" rewards (₹10 per fill in quiet hours).</div>
+  </div>
+  <div class="note"><span>Modelled for 174 Delhi-NCR stations using stated assumptions (₹76/kg, 6 kg fill, 12% margin). To be validated in the pilot.</span><span class="pg"></span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-notes="">
+  <div class="in">
+    <div class="eyebrow">The next horizon · concept</div>
+    <div class="body" style="margin-top:0;align-items:center">
+      <div style="flex:1.3">
+        <div class="title" style="max-width:100%">Put IGL's live waits where every driver already looks: Google Maps</div>
+        <div class="sub" style="max-width:92%;margin-top:1.2em">Official, camera-measured waits on IGL station listings, with off-peak offers at the moment of decision. A partnership to explore, not a feature available today.</div>
+      </div>
+      <div style="flex:1;display:flex;justify-content:center;height:100%;min-height:0"><img class="phone" src="img/gmaps.png" alt="" /></div>
+    </div>
+  </div>
+  <div class="note"><span>Illustrative concept.</span><span class="pg"></span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-notes="">
+  <div class="in">
+    <div class="eyebrow">The ask</div>
+    <div class="title">Approve a 6-week pilot at 5 Delhi stations</div>
+    <div class="body mid" style="gap:1.5%;align-items:stretch;flex:0 0 auto;margin-top:auto">
+      <div class="phase"><div class="wk">Weeks 1–2</div><h4>Connect</h4><p>Camera analytics on the stations' existing hardware</p><p>Hourly dispenser sales</p></div>
+      <div class="arrow">›</div>
+      <div class="phase"><div class="wk">Weeks 3–4</div><h4>Go live</h4><p><b>Grow:</b> live queues in IGL Connect</p><p><b>Protect:</b> passenger-in-vehicle alerts</p><p><b>Save:</b> camera-health autopilot</p></div>
+      <div class="arrow">›</div>
+      <div class="phase"><div class="wk">Weeks 5–6</div><h4>Prove</h4><p>Peak wait, fills recovered, violations, uptime</p><p>Business case on real data</p></div>
+    </div>
+    <div style="margin-top:2.8em;margin-bottom:auto;padding-bottom:1.5em">
+      <div class="eyebrow" style="color:var(--m)">Decisions needed today</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.5%;margin-top:.9em">
+        <div class="dec"><span>1</span>Pilot stations</div><div class="dec"><span>2</span>Camera-analytics access at pilot stations</div><div class="dec"><span>3</span>Hourly dispenser sales data</div><div class="dec"><span>4</span>IGL Connect integration path</div>
+      </div>
+    </div>
+  </div>
+  <div class="note"><span class="pg"></span></div>
+</section>
+
+<!-- APPENDIX -->
+
+
+<section class="slide apx" data-notes="">
+  <div class="in">
+    <div class="eyebrow" style="color:var(--m)">Appendix A2</div>
+    <div class="title">The twelve use cases in detail</div>
+    <div class="body" style="align-items:flex-start;margin-top:auto;margin-bottom:auto;flex:none">
+      <table>
+        <tr><th>Use case</th><th>P&amp;L lever</th><th>What it does</th><th>Pilot KPI</th></tr>
+        <tr><td><b>Live queue intelligence</b></td><td>Revenue</td><td>Live waits, fastest-station routing, voice, alerts, off-peak rewards</td><td>Peak wait, fills recovered</td></tr>
+        <tr><td>Cylinder hydrotest check</td><td>Risk</td><td>Number plate → cylinder test status; flag overdue vehicles</td><td>Overdue vehicles caught</td></tr>
+        <tr><td>Passenger-in-vehicle alert</td><td>Risk</td><td>Detect passengers inside during filling; alert attendant</td><td>Violations per 1,000 fills</td></tr>
+        <tr><td>Stop-line violations</td><td>Risk</td><td>Detect stand-post / stop-line breaches</td><td>Violation trend</td></tr>
+        <tr><td>Attendant availability</td><td>Cost</td><td>Unattended dispensers while vehicles wait</td><td>Idle-dispenser minutes</td></tr>
+        <tr><td>Staff attendance</td><td>Cost</td><td>Contactless attendance from existing cameras</td><td>Attendance accuracy</td></tr>
+        <tr><td>Camera-health autopilot</td><td>Cost</td><td>Auto-detect blackout, blur, tamper; link to vendor SLA</td><td>Camera uptime</td></tr>
+        <tr><td>Revenue assurance</td><td>Revenue</td><td>Camera-counted fills vs dispenser sales</td><td>Unexplained variance</td></tr>
+        <tr><td>Pay by plate &amp; loyalty</td><td>Revenue</td><td>Plate identifies the car; attendant sends the bill; driver pays in app; cardless loyalty</td><td>Share paid in app</td></tr>
+        <tr><td>Fire, smoke &amp; intrusion</td><td>Risk</td><td>Early hazard alerts outside hazardous zones</td><td>Incidents detected</td></tr>
+        <tr><td>Ops agent (Gemini)</td><td>Cost</td><td>Ask in Hindi/English: "Why was Okhla slow at 8 pm?"</td><td>Time to insight</td></tr>
+        <tr><td>Capacity planning</td><td>Capex</td><td>Queue history → where to add dispensers or stations</td><td>Capex per extra kg</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="note"><span>Pilot KPIs to be agreed with IGL.</span><span class="pg"></span></div>
+</section>
+
+<section class="slide apx" data-notes="">
+  <div class="in">
+    <div class="eyebrow" style="color:var(--m)">Appendix A3</div>
+    <div class="title">Pieces exist in India; no CNG operator offers them together</div>
+    <div class="body big" style="align-items:flex-start;margin-top:auto;margin-bottom:auto;flex:none">
+      <table>
+        <tr><th>Player</th><th>What it does</th><th>Gap</th></tr>
+        <tr><td><b>MGL Tez</b> (Mahanagar Gas)</td><td>Book a CNG refill with vehicle number and skip the line</td><td>Slot booking, not network-wide live waits</td></tr>
+        <tr><td><b>CNG Navigator</b></td><td>Live pressure, queue and price reported by drivers</td><td>Crowd-sourced, not measured</td></tr>
+        <tr><td><b>Nawgati</b> (Noida)</td><td>Fuel discovery app; station congestion management for operators</td><td>Third party, inside IGL's own geography</td></tr>
+        <tr><td><b>UNO Prebook QR</b></td><td>Pre-book fuel and pay by QR</td><td>Payments, no queue intelligence</td></tr>
+        <tr><td><b>IGL, with this</b></td><td colspan="2"><b>Official, camera-measured waits across ~200 stations, in IGL's own app, plus safety and cost use cases on the same cameras</b></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="note"><span>From public app-store and company pages, checked 12 Dec 2026.</span><span class="pg"></span></div>
+</section>
+
+<section class="slide apx" data-notes="">
+  <div class="in">
+    <div class="eyebrow" style="color:var(--m)">Appendix A4</div>
+    <div class="title">One platform: video stays at IGL, only insights travel</div>
+    <div class="body vc big" style="gap:1.5%;align-items:stretch">
+      <div class="phase"><div class="wk">At the station</div><h4>See</h4><p>Station cameras and a GPU workstation run the analytics</p><p>Video stored on IGL servers</p></div>
+      <div class="arrow">›</div>
+      <div class="phase"><div class="wk">Google Cloud</div><h4>Decide</h4><p>Events only: counts, violations, health, plate reads</p><p>Forecasts, alerts, rewards; Gemini voice and agents</p></div>
+      <div class="arrow">›</div>
+      <div class="phase"><div class="wk">Channels</div><h4>Act</h4><p>IGL Connect for drivers</p><p>Station and HQ dashboards</p><p>Google Maps (concept)</p></div>
+    </div>
+    <div style="margin-top:auto;color:var(--m);font-size:.95em">Demo status: real IGL station list and app look; live Gemini voice; queue data simulated until camera analytics are connected.</div>
+  </div>
+  <div class="note"><span class="pg"></span></div>
+</section>
+
+</div>
+<div id="notes"></div>
+<nav class="navbar" aria-label="Slide navigation">
+  <button class="nav-arrow" id="prev" onclick="go(-1)" aria-label="Previous slide">‹</button>
+  <div class="dots" id="dots"></div>
+  <span id="pg"></span>
+  <button class="nav-arrow" id="next" onclick="go(1)" aria-label="Next slide">›</button>
+  <span class="sep"></span>
+  <button onclick="toggleNotes()" title="Speaker notes (N)">Notes</button>
+  <button onclick="toggleOverview()" title="All slides (O)">Overview</button>
+  <button onclick="document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()" title="Full screen (F)">Full screen</button>
+  <a class="demo" href="https://igl-cng-queue-349946979746.asia-south1.run.app/?tour=0" target="_blank">▶ Live demo</a>
+  <span class="ver" title="Deck version">Updated 12 Dec 11:02 IST</span>
+</nav>
+<script>
+  const slides = [...document.querySelectorAll('.slide')]
+  slides.forEach((s, k) => { const pg = s.querySelector('.pg'); if (pg) pg.textContent = k + 1 })
+  // Top-left Google Cloud | IGL lockup on every slide (except the title) = Home button.
+  slides.forEach((s, k) => {
+    if (k > 0) {
+      const b = document.createElement('button'); b.className = 'home'; b.title = 'Back to start'; b.setAttribute('aria-label', 'Back to start')
+      b.innerHTML = '<span class="lockup"><img class="gc" src="img/google-cloud-logo-fullcolor.svg" alt="Google Cloud" /></span><span class="tip">← Back to start</span>'
+      b.onclick = (e) => { e.stopPropagation(); i = 0; show() }
+      s.appendChild(b)
+    }
+    const l = document.createElement('button'); l.className = 'edge l'; l.innerHTML = '‹'; l.setAttribute('aria-label', 'Previous slide'); l.onclick = (e) => { e.stopPropagation(); go(-1) }
+    const r = document.createElement('button'); r.className = 'edge r'; r.innerHTML = '›'; r.setAttribute('aria-label', 'Next slide'); r.onclick = (e) => { e.stopPropagation(); go(1) }
+    if (k === 0) l.disabled = true
+    if (k === slides.length - 1) r.disabled = true
+    s.appendChild(l); s.appendChild(r)
+  })
+  const dots = document.getElementById('dots')
+  slides.forEach((s, k) => { const d = document.createElement('i'); if (s.classList.contains('apx')) d.className = 'apx'; d.title = s.classList.contains('apx') ? `Appendix A${k - slides.filter(x => !x.classList.contains('apx')).length + 1}` : `Slide ${k + 1}`; d.onclick = (e) => { e.stopPropagation(); i = k; show() }; dots.appendChild(d) })
+  let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1))
+  function show() {
+    if (document.body.classList.contains('overview')) return
+    slides.forEach((s, k) => s.classList.toggle('active', k === i))
+    document.getElementById('notes').innerHTML = `<b>Notes · ${i + 1}/${slides.length}</b> ${slides[i].dataset.notes || ''}`
+    const MAIN = slides.filter(x => !x.classList.contains('apx')).length
+    document.getElementById('pg').textContent = i < MAIN ? `${i + 1} / ${MAIN}` : `Appendix A${i - MAIN + 1}`
+    document.getElementById('prev').disabled = i === 0
+    document.getElementById('next').disabled = i === slides.length - 1
+    document.querySelectorAll('#dots i').forEach((d, k) => d.classList.toggle('on', k === i))
+    history.replaceState(null, '', '#' + (i + 1))
+  }
+  function go(d) { i = Math.max(0, Math.min(slides.length - 1, i + d)); show() }
+  function toggleNotes() { document.body.classList.toggle('shownotes') }
+  function toggleOverview() {
+    const on = document.body.classList.toggle('overview')
+    slides.forEach((s) => s.classList.toggle('active', on))
+    if (!on) show()
+  }
+  slides.forEach((s, k) => s.addEventListener('click', () => { if (document.body.classList.contains('overview')) { i = k; toggleOverview() } }))
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) go(1)
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) go(-1)
+    if (e.key === 'n' || e.key === 'N') toggleNotes()
+    if (e.key === 'o' || e.key === 'O') toggleOverview()
+    if (e.key === 'f' || e.key === 'F') document.documentElement.requestFullscreen?.()
+  })
+  let x0 = null
+  addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX))
+  addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); x0 = null })
+  // No click-to-advance: clicking/selecting text on a slide never changes slides. Use the arrows, dots or keyboard.
+  if (new URLSearchParams(location.search).get('view') === 'overview') toggleOverview(); else show()
+</script>
+</body>
+</html>
